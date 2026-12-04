@@ -9,3 +9,4 @@
 * The runtime dependency `cookie` is `^0.7.2`, for the advisory GHSA-pxg6-pf52-xh8x.
 * Releases are published from GitHub Actions with npm trusted publishing and provenance. The local `repo-tag` and `repo-publish` scripts are removed.
 * Tested offline only, with Node's native `Request` and `Response`. Running inside a deployed Cloudflare Worker was not tested on Seneca 4.
+* Tests run on the Node.js test runner (`node:test`) with `node:assert/strict`. The tests are TypeScript: `npm test` compiles them with `src/` into `dist-test/` (`tsc -p test`, ignored by git) and runs them, with a coverage report of `src/` and no threshold. jest, `@types/jest`, esbuild, esbuild-jest, `jest.config.js`, `tsconfig.test.json` and the `test-watch` script are removed. The repository has an `.nvmrc` that selects Node.js 24.

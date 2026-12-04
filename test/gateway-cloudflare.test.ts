@@ -1,5 +1,8 @@
 /* Copyright © 2026 Seneca Project Contributors, MIT License. */
 
+import { describe, test } from 'node:test'
+import assert from 'node:assert/strict'
+
 import Seneca from 'seneca'
 
 import GatewayCloudflare from '../src/gateway-cloudflare'
@@ -14,12 +17,12 @@ function makeSeneca() {
 
 describe('gateway-cloudflare', () => {
   test('load-plugin', async () => {
-    expect(GatewayCloudflare).toBeDefined()
+    assert.notEqual(GatewayCloudflare, undefined)
 
     const seneca = makeSeneca()
     await seneca.ready()
 
-    expect(seneca.export('gateway-cloudflare/handler')).toBeDefined()
+    assert.notEqual(seneca.export('gateway-cloudflare/handler'), undefined)
   })
 
   test('handles a JSON POST and returns the action result', async () => {
@@ -39,10 +42,10 @@ describe('gateway-cloudflare', () => {
     })
 
     const response = await handler(request, {})
-    expect(response.status).toEqual(200)
+    assert.equal(response.status, 200)
 
     const body = await response.json()
-    expect(body).toMatchObject({ ok: true, pong: true })
+    assert.partialDeepStrictEqual(body, { ok: true, pong: true })
   })
 
   test('rejects a pin not on the allow list', async () => {
@@ -63,7 +66,7 @@ describe('gateway-cloudflare', () => {
 
     const response = await handler(request, {})
     const body = await response.json()
-    expect(body.code).toEqual('not-allowed')
+    assert.equal(body.code, 'not-allowed')
   })
 
   test('malformed JSON body does not crash the handler', async () => {
@@ -84,10 +87,10 @@ describe('gateway-cloudflare', () => {
     })
 
     const response = await handler(request, {})
-    expect(response.status).toBeDefined()
+    assert.notEqual(response.status, undefined)
 
     const body = await response.json()
-    expect(body).toBeDefined()
+    assert.notEqual(body, undefined)
   })
 
   test('GET/HEAD requests skip body parsing', async () => {
@@ -108,7 +111,7 @@ describe('gateway-cloudflare', () => {
     // No allow entry for a bare GET with query-derived pin — this just
     // proves the handler doesn't throw trying to read a GET body.
     const response = await handler(request, {})
-    expect(response.status).toBeDefined()
+    assert.notEqual(response.status, undefined)
   })
 
   test('sets a login cookie via the auth gateway$ directive', async () => {
@@ -138,7 +141,7 @@ describe('gateway-cloudflare', () => {
 
     const response = await handler(request, {})
     const setCookie = response.headers.get('set-cookie')
-    expect(setCookie).toContain('seneca-auth=tok-abc')
+    assert.ok(setCookie.includes('seneca-auth=tok-abc'))
   })
 
   // auth.cookie and headers are open option objects: keys that the
@@ -182,16 +185,16 @@ describe('gateway-cloudflare', () => {
       })
 
     let response = await handler(post({ role: 'test', cmd: 'login' }), {})
-    expect(response.status).toEqual(200)
-    expect(response.headers.get('x-custom')).toEqual('yes')
-    expect(response.headers.get('access-control-allow-origin')).toEqual('*')
-    expect(response.headers.get('set-cookie')).toEqual(
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('x-custom'), 'yes')
+    assert.equal(response.headers.get('access-control-allow-origin'), '*')
+    assert.equal(response.headers.get('set-cookie'),
       'my-session=tok-1; Max-Age=3600; Domain=example.com; Path=/; ' +
         'HttpOnly; Secure; SameSite=None',
     )
 
     response = await handler(post({ role: 'test', cmd: 'logout' }), {})
-    expect(response.headers.get('set-cookie')).toEqual(
+    assert.equal(response.headers.get('set-cookie'),
       'my-session=NONE; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT',
     )
   })
@@ -256,7 +259,7 @@ describe('gateway-cloudflare', () => {
 
       const response = await handler(request, {})
       const body = await response.json()
-      expect(body.user).toMatchObject({ id: 'u0', email: 'a@b.test' })
+      assert.partialDeepStrictEqual(body.user, { id: 'u0', email: 'a@b.test' })
     })
 
     test('no principal when the cookie is missing', async () => {
@@ -271,7 +274,7 @@ describe('gateway-cloudflare', () => {
 
       const response = await handler(request, {})
       const body = await response.json()
-      expect(body.user).toBeNull()
+      assert.equal(body.user, null)
     })
 
     test('user.require blocks the action with 401 when no principal', async () => {
@@ -309,10 +312,10 @@ describe('gateway-cloudflare', () => {
       })
 
       const response = await handler(request, {})
-      expect(response.status).toEqual(401)
+      assert.equal(response.status, 401)
 
       const body = await response.json()
-      expect(body).toMatchObject({ ok: false, why: 'no-user' })
+      assert.partialDeepStrictEqual(body, { ok: false, why: 'no-user' })
     })
   })
 })
