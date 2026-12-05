@@ -72,6 +72,20 @@ Seneca's own plugin-loading mechanism (`use-plugin`, which relies on a
 live runtime `require()`) works inside a real deployed Worker is a
 separate, open question — see night-sky-logbook's own notes on this.
 
+## Running tests
+
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24):
+
+```sh
+npm install
+npm test
+```
+
+The tests are TypeScript. `npm test` compiles them with `src/` into
+`dist-test/` with `tsc -p test`, runs them and prints a coverage report
+of `src/`.
+
 ## Code examples
 
 For more examples, see the [tests][].
