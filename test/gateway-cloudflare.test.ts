@@ -28,9 +28,12 @@ describe('gateway-cloudflare', () => {
   test('handles a JSON POST and returns the action result', async () => {
     const seneca = makeSeneca()
 
-    seneca.add('role:test,cmd:ping', function (this: any, _msg: any, reply: any) {
-      reply(null, { ok: true, pong: true })
-    })
+    seneca.add(
+      'role:test,cmd:ping',
+      function (this: any, _msg: any, reply: any) {
+        reply(null, { ok: true, pong: true })
+      },
+    )
 
     await seneca.ready()
 
@@ -51,9 +54,12 @@ describe('gateway-cloudflare', () => {
   test('rejects a pin not on the allow list', async () => {
     const seneca = makeSeneca()
 
-    seneca.add('role:test,cmd:notallowed', function (this: any, _msg: any, reply: any) {
-      reply(null, { ok: true })
-    })
+    seneca.add(
+      'role:test,cmd:notallowed',
+      function (this: any, _msg: any, reply: any) {
+        reply(null, { ok: true })
+      },
+    )
 
     await seneca.ready()
 
@@ -96,9 +102,12 @@ describe('gateway-cloudflare', () => {
   test('GET/HEAD requests skip body parsing', async () => {
     const seneca = makeSeneca()
 
-    seneca.add('role:test,cmd:ping', function (this: any, _msg: any, reply: any) {
-      reply(null, { ok: true })
-    })
+    seneca.add(
+      'role:test,cmd:ping',
+      function (this: any, _msg: any, reply: any) {
+        reply(null, { ok: true })
+      },
+    )
 
     await seneca.ready()
 
@@ -188,13 +197,15 @@ describe('gateway-cloudflare', () => {
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('x-custom'), 'yes')
     assert.equal(response.headers.get('access-control-allow-origin'), '*')
-    assert.equal(response.headers.get('set-cookie'),
+    assert.equal(
+      response.headers.get('set-cookie'),
       'my-session=tok-1; Max-Age=3600; Domain=example.com; Path=/; ' +
         'HttpOnly; Secure; SameSite=None',
     )
 
     response = await handler(post({ role: 'test', cmd: 'logout' }), {})
-    assert.equal(response.headers.get('set-cookie'),
+    assert.equal(
+      response.headers.get('set-cookie'),
       'my-session=NONE; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT',
     )
   })
